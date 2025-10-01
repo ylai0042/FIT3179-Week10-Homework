@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT3179 Week 9 & 10 Combined Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+    <style>
+        :root{--ink:#111;--muted:#586174;--bg:#fcfcfd;--panel:#fff;--border:#e6e6e6}
+        body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:24px;background:var(--bg);color:var(--ink)}
+        .wrap{max-width:1400px;margin:auto}
+        h1{line-height:1.25;margin:0 0 8px;text-align:center}
+        p.meta{margin:6px 0 16px;color:var(--muted);text-align:center}
+        
+        .charts-container {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+        
+        .chart-section {
+            flex: 1;
+            min-width: 400px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .chart-section h2 {
+            color: var(--ink);
+            margin-bottom: 16px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        #week9Map {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--panel);
+            position: relative;
+        }
+        
+        #anxietyChart {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--panel);
+        }
+        
+        /* Float legend container at top-right over the map */
+        #week9Map{position:relative}
+        #legend-float{position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.95); border:1px solid #e6e6e6; border-radius:8px; padding:8px 10px; box-shadow:0 2px 8px rgba(0,0,0,0.06); max-width:none}
+        
+        figcaption{margin-top:20px;font-size:0.9rem;color:var(--muted);text-align:center}
+        a{color:#0b63c3;text-decoration:none}
+        a:hover{text-decoration:underline}
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                flex-direction: column;
+            }
+            .chart-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>FIT3179 Week 9 & 10 Combined Visualization</h1>
+    <p class="meta">
+        Week 9: Mental & Behavioural Conditions per 1,000 by State (ABS NHS 2022) | 
+        Week 10: Anxiety Disorders by Sex (ABS Mental Health Study 2020-2022)
+    </p>
+    
+    <div class="charts-container">
+        <!-- Week 9 Map Section -->
+        <div class="chart-section">
+            <h2>Week 9: Mental Health by State</h2>
+            <div id="week9Map" aria-label="Choropleth map of Australia showing persons with mental and behavioural conditions per 1,000 by state and territory (ABS NHS 2022).">
+            </div>
+            <div id="legend-float"></div>
+        </div>
+        
+        <!-- Week 10 Anxiety Chart Section -->
+        <div class="chart-section">
+            <h2>Week 10: Anxiety Disorders by Sex</h2>
+            <div id="anxietyChart"></div>
+        </div>
+    </div>
+    
+    <figcaption>
+        Week 9: Australian Bureau of Statistics, <em>National Health Survey 2022</em> (Table 2.1) and ABS Estimated Resident Population 2022.<br>
+        Week 10: Australian Bureau of Statistics, <em>National Study of Mental Health and Wellbeing: Summary Results, 2020–2022</em>.
+    </figcaption>
+</div>
+
+<script>
+// Week 9 Map Specification (simplified with embedded data)
+const mapSpec = {
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    "width": 460,
+    "height": 320,
+    "padding": 0,
+    "autosize": {"type":"fit","contains":"padding"},
+
+    "projection": {
+        "type": "conicEqualArea",
+        "rotate": [-134, 0, 0],
+        "center": [0, -28],
+        "parallels": [-18, -36],
+        "scale": 900
+    },
+
+    "layer": [
+        {
+            "data": {"sphere": {}},
+            "mark": {"type": "geoshape", "fill": "#EEF4FA", "stroke": null, "tooltip": null}
+        },
+        {
+            "data": {"graticule": {"step": [15, 15]}},
+            "mark": {"type": "geoshape", "stroke": "#cbd6e2", "strokeWidth": 0.6, "filled": false, "tooltip": null}
+        },
+        {
+            "data": {
+                "url": "./week9 homework/au_admin_1_states_provinces.json",
+                "format": {"type": "topojson", "feature": "ne_10m_admin_1_states_provinces"}
+            },
+            "transform": [
+                {"filter": {"field": "properties.name", "oneOf": [
+                    "New South Wales","Victoria","Queensland","South Australia",
+                    "Western Australia","Tasmania","Northern Territory","Australian Capital Territory"
+                ]}}
+            ],
+            "mark": {"type": "geoshape", "stroke": "#6c7a89", "strokeWidth": 0.6, "filled": false, "tooltip": null}
+        },
+        {
+            "data": {
+                "url": "./week9 homework/au_admin_1_states_provinces.json",
+                "format": {"type": "topojson", "feature": "ne_10m_admin_1_states_provinces"}
+            },
+            "transform": [
+                {"filter": {"field": "properties.name", "oneOf": [
+                    "New South Wales","Victoria","Queensland","South Australia",
+                    "Western Australia","Tasmania","Northern Territory","Australian Capital Territory"
+                ]}},
+                {
+                    "lookup": "properties.name",
+                    "from": {
+                        "data": {
+                            "url": "./week9 homework/state_health_2022.csv",
+                            "format": {"type": "csv", "parse": {"Persons_000": "number", "Population": "number"}}
+                        },
+                        "key": "State",
+                        "fields": ["Persons_000", "Population"]
+                    }
+                },
+                {"calculate": "toNumber(datum.Persons_000)", "as": "Persons_000"},
+                {"calculate": "toNumber(datum.Population)", "as": "Pop"},
+                {"calculate": "((datum.Persons_000 * 1000) / datum.Pop) * 1000", "as": "Rate_per_1000"},
+                {"filter": "isValid(datum.Rate_per_1000)"}
+            ],
+            "mark": {"type": "geoshape", "stroke": "#FFFFFF", "strokeWidth": 1},
+            "encoding": {
+                "color": {
+                    "field": "Rate_per_1000",
+                    "type": "quantitative",
+                    "title": "Persons with Mental & Behavioural Conditions per 1,000 (NHS 2022)",
+                    "scale": {"scheme": "blues", "nice": true}
+                },
+                "tooltip": [
+                    {"field": "properties.name", "type": "nominal", "title": "State / Territory"},
+                    {"field": "Persons_000", "type": "quantitative", "title": "Persons ('000)", "format": ",.1f"},
+                    {"field": "Pop", "type": "quantitative", "title": "Population (ERP 2022)", "format": ",.0f"},
+                    {"field": "Rate_per_1000", "type": "quantitative", "title": "Rate per 1,000", "format": ",.2f"}
+                ]
+            }
+        }
+    ],
+    "config": {
+        "view": {"stroke": null},
+        "legend": {
+            "orient": "none",
+            "direction": "vertical",
+            "titleFontSize": 11,
+            "titleLimit": 1000,
+            "labelLimit": 1000,
+            "labelExpr": "format(datum.value, ',.0f')"
+        },
+        "axis": {"labelFontSize": 11, "titleFontSize": 12}
+    }
+};
+
+// Week 10 Anxiety Chart with proper legend selection
+const anxietySpec = {
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    "description": "Anxiety disorders by sex with interactive legend selection.",
+    "data": {
+        "values": [
+            {"disorder":"Panic Disorder","sex":"Male","value":434.7},
+            {"disorder":"Panic Disorder","sex":"Female","value":809.9},
+            {"disorder":"Agoraphobia","sex":"Male","value":592.9},
+            {"disorder":"Agoraphobia","sex":"Female","value":1135.9},
+            {"disorder":"Social Phobia","sex":"Male","value":1048.0},
+            {"disorder":"Social Phobia","sex":"Female","value":1579.0},
+            {"disorder":"Generalised Anxiety Disorder","sex":"Male","value":571.2},
+            {"disorder":"Generalised Anxiety Disorder","sex":"Female","value":1048.5},
+            {"disorder":"Obsessive-Compulsive Disorder","sex":"Male","value":349.0},
+            {"disorder":"Obsessive-Compulsive Disorder","sex":"Female","value":463.9},
+            {"disorder":"Post-Traumatic Stress Disorder","sex":"Male","value":730.6},
+            {"disorder":"Post-Traumatic Stress Disorder","sex":"Female","value":1381.0},
+            {"disorder":"Any Anxiety disorder","sex":"Male","value":2261.1},
+            {"disorder":"Any Anxiety disorder","sex":"Female","value":3439.3}
+        ]
+    },
+    "params": [
+        {
+            "name": "disorderSelect",
+            "select": {"type": "point", "fields": ["disorder"]},
+            "bind": "legend"
+        }
+    ],
+    "mark": {"type": "bar", "cornerRadiusEnd": 3, "stroke": "#333", "strokeWidth": 0.3},
+    "width": 400,
+    "height": 300,
+    "encoding": {
+        "x": {"field": "disorder", "type": "nominal", "title": "Disorder", "sort": "-y"},
+        "y": {"field": "value", "type": "quantitative", "title": "Estimate ('000)"},
+        "color": {"field": "sex", "type": "nominal", "legend": {"title": "sex"}, "scale": {"range": ["#2E86AB","#A23B72"]}},
+        // Create a legend for disorders to bind the selection
+        "strokeDash": {"field": "disorder", "type": "nominal", "legend": {"title": "Disorder (click to filter)"}},
+        "opacity": {
+            "condition": {"param": "disorderSelect", "value": 1},
+            "value": 0.3
+        },
+        "order": {"field": "sex", "type": "nominal"}
+    }
+};
+
+// Load and embed both visualizations
+async function loadVisualizations() {
+    try {
+        // Load the map first
+        const mapResult = await vegaEmbed("#week9Map", mapSpec, {
+            actions: false, 
+            renderer: "svg"
+        });
+        
+        // Load the anxiety chart
+        const chartResult = await vegaEmbed("#anxietyChart", anxietySpec, {
+            actions: false, 
+            renderer: "svg"
+        });
+        
+        // Move the map legend to floating container
+        setTimeout(() => {
+            const root = document.querySelector('#week9Map');
+            const float = document.querySelector('#legend-float');
+            const legends = root.querySelectorAll('svg g[aria-roledescription="legend"], .mark-legend, .role-legend');
+            if (legends && legends.length && float) {
+                float.innerHTML = '';
+                float.appendChild(legends[0].cloneNode(true));
+            }
+        }, 200);
+        
+        console.log('Both visualizations loaded successfully');
+        
+    } catch (error) {
+        console.error('Error loading visualizations:', error);
+        
+        // Show error message for map if it fails
+        document.getElementById('week9Map').innerHTML = 
+            '<div style="padding: 40px; text-align: center; color: #666;">' +
+            '<p>Map data loading... If this persists, check that the data files are in the correct location.</p>' +
+            '<p>Files needed: week9 homework/au_admin_1_states_provinces.json and week9 homework/state_health_2022.csv</p>' +
+            '</div>';
+    }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', loadVisualizations);
+</script>
+</body>
+</html>
