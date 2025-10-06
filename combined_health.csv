@@ -1,0 +1,23 @@
+dataset,group_type,group,sex,persons_000,population,rate_per_1000,value
+mental_behavioural_by_state,state,New South Wales,All,1784.3,8511000,209.64634003054869,
+mental_behavioural_by_state,state,Victoria,All,1678.6,6719000,249.82884357791337,
+mental_behavioural_by_state,state,Queensland,All,1600.9,5461000,293.15143746566565,
+mental_behavioural_by_state,state,South Australia,All,512.5,1816000,282.2136563876652,
+mental_behavioural_by_state,state,Western Australia,All,727.8,2844000,255.9071729957806,
+mental_behavioural_by_state,state,Tasmania,All,164.9,571000,288.79159369527144,
+mental_behavioural_by_state,state,Northern Territory,All,39.2,251000,156.17529880478088,
+mental_behavioural_by_state,state,Australian Capital Territory,All,125.6,454000,276.65198237885465,
+anxiety_by_sex,disorder,Panic Disorder,Male,,,,434.7
+anxiety_by_sex,disorder,Agoraphobia,Male,,,,592.9
+anxiety_by_sex,disorder,Social Phobia,Male,,,,1048.0
+anxiety_by_sex,disorder,Generalised Anxiety Disorder,Male,,,,571.2
+anxiety_by_sex,disorder,Obsessive-Compulsive Disorder,Male,,,,349.0
+anxiety_by_sex,disorder,Post-Traumatic Stress Disorder,Male,,,,730.6
+anxiety_by_sex,disorder,Any Anxiety disorder,Male,,,,2261.1
+anxiety_by_sex,disorder,Panic Disorder,Female,,,,809.9
+anxiety_by_sex,disorder,Agoraphobia,Female,,,,1135.9
+anxiety_by_sex,disorder,Social Phobia,Female,,,,1579.0
+anxiety_by_sex,disorder,Generalised Anxiety Disorder,Female,,,,1048.5
+anxiety_by_sex,disorder,Obsessive-Compulsive Disorder,Female,,,,463.9
+anxiety_by_sex,disorder,Post-Traumatic Stress Disorder,Female,,,,1381.0
+anxiety_by_sex,disorder,Any Anxiety disorder,Female,,,,3439.3
