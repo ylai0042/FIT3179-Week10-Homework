@@ -51,6 +51,7 @@
     <div id="map"></div>
     <figcaption>
       Projection: Conic Equal-Area; includes graticule and reference outlines. Tooltip uses tidy labels and number formats.  
+      Note: Tooltip field “Persons (’000)” is in thousands; map colour encodes rate per 1,000 residents.
       Source: ABS National Health Survey 2022 (Table 2.1 counts) + ABS ERP 2022 (population). Geometry: Natural Earth Admin-1 for Australia.
     </figcaption>
   </figure>
@@ -61,6 +62,7 @@
     <div id="bars"></div>
     <figcaption>
       Interactions: click legend to filter by sex; use dropdown to focus on a specific disorder. Text + rule annotation highlights the largest category.
+      Note: People values shown are in thousands.
     </figcaption>
   </figure>
 
@@ -156,13 +158,13 @@ const barsSpec = {
             "labelLimit": 180
           }
         },
-        "y": { "field": "value", "type": "quantitative", "title": "People (’000)" },
+        "y": { "field": "value", "type": "quantitative", "title": "People (in thousands)" },
         "color": { "field": "sex", "type": "nominal", "title": "Sex" },
         "opacity": { "condition": { "param": "sexSelect", "value": 1 }, "value": 0.3 },
         "tooltip": [
           { "field": "group", "title": "Anxiety Disorder" },
           { "field": "sex", "title": "Sex" },
-          { "field": "value", "type": "quantitative", "title": "People (’000)", "format": ",.1f" }
+          { "field": "value", "type": "quantitative", "title": "People (in thousands)", "format": ",.1f" }
         ]
       }
     },
